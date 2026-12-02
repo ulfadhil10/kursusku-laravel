@@ -32,7 +32,7 @@ class AuthenticatedSessionController extends Controller
 
         $request->session()->regenerate();
 
-        return redirect()->intended(route('profile.index'));
+        return redirect()->route('profile.index');
     }
 
     public function destroy(Request $request)

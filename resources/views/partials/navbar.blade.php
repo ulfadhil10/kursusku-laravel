@@ -1,4 +1,3 @@
-
 <style>
     .navbar-custom {
         background-color: #351903;
@@ -113,7 +112,6 @@
     }
 </style>
 
-<!-- HEADER -->
 <header style="background-color: #365004; color: #EDE383; text-align: center; padding: 25px 0;">
     <div class="container">
         <h1 style="margin: 0; font-size: 32px; font-weight: bold; color: #EDE383;">
@@ -125,43 +123,41 @@
     </div>
 </header>
 
-<!-- NAVBAR -->
 <nav class="navbar-custom">
 
     @auth
-        <!-- MENU PENGGUNA -->
         <details class="user-menu">
-            <summary>{{ $userName = Auth::user()->name }}</summary>
+            <summary>{{ Auth::user()->name }}</summary>
 
             <div class="user-dropdown">
-                <a href="{{ route('profile.index') }}">
-                    Profil Saya
-                </a>
+                <a href="{{ route('profile.index') }}">Profil Saya</a>
 
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf
-                    <button type="submit">
-                        Logout
-                    </button>
+                    <button type="submit">Logout</button>
                 </form>
             </div>
         </details>
 
-        <a href="{{ route('home') }}">Beranda</a>
-        <a href="{{ route('courses.index') }}">Katalog</a>
+        <a href="{{ route('dashboard.index') }}">Dashboard</a>
+        <a href="{{ route('courses.index') }}">Data Kursus</a>
+        <a href="{{ route('participants.index') }}">Data Peserta</a>
+        <a href="{{ route('enrollments.index') }}">Data Pendaftaran</a>
+
+        @if (Auth::user()->role === 'admin')
+            <a href="{{ route('staff.index') }}">Kelola Staf</a>
+        @endif
 
     @else
-        <a href="{{ route('home') }}">Beranda</a>
-        <a href="#keunggulan">Keunggulan</a>
-        <a href="#kursus">Katalog</a>
-        <a href="#alur">Cara Daftar</a>
-        <a href="#media">Media</a>
-        <a href="#kontak">Kontak</a>
-        <a href="/form-p5">Form P5</a>
-        <a href="/form-p6">Form P6</a>
-        <a href="/history">History</a>
-        <a href="{{ route('pendaftaran.create') }}">Daftar Kursus</a>
         <a href="{{ route('login') }}">Login</a>
     @endauth
+
+    <a href="{{ route('home') }}">Beranda</a>
+    <a href="{{ route('home') }}#keunggulan">Keunggulan</a>
+    <a href="{{ route('courses.index') }}">Katalog</a>
+    <a href="{{ route('home') }}#alur">Cara Daftar</a>
+    <a href="{{ route('home') }}#media">Media</a>
+    <a href="{{ route('home') }}#kontak">Kontak</a>
+    <a href="{{ route('public-registration.create') }}">Pendaftaran Peserta</a>
 
 </nav>

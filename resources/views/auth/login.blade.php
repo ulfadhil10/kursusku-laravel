@@ -412,6 +412,13 @@
                     </a>
                 </p>
 
+                <p style="margin-top: 15px; text-align: center;">
+                    Belum punya akun?
+                    <a href="{{ route('register') }}" style="color: #365004;">
+                     Sign Up
+                    </a>
+                </p>
+
             </form>
         </div>
 

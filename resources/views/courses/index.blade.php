@@ -1,4 +1,3 @@
-
 @extends('layouts.app')
 
 @section('title', 'Daftar Kursus')
@@ -6,7 +5,6 @@
 @section('content')
 
 <style>
-   
 .course-table-card {
     margin-top: 15px;
     margin-bottom: 8px;
@@ -124,7 +122,6 @@
     }
 }
 
-/* Pagination */
 .course-pagination {
     display: flex;
     justify-content: flex-end;
@@ -180,6 +177,7 @@
     color: #aaa;
     background: #f5f5f5;
 }
+
 .course-table-card .table thead th {
     background: #365004 !important;
     color: #fff9cf !important;
@@ -192,16 +190,10 @@
     border-top: 0 !important;
 }
 
-.course-table-card .table thead th:last-child {
-    border-top-right-radius: 0 !important;
-    border-bottom-right-radius: 0 !important;
-}
-
 .course-table-card thead th {
     text-align: center;
     vertical-align: middle;
 }
-
 </style>
 
 <div class="container py-4">
@@ -225,29 +217,29 @@
         </div>
     @endif
 
-<form action="{{ route('courses.index') }}" method="GET" class="course-filter">
+    <form action="{{ route('courses.index') }}" method="GET" class="course-filter">
 
-    <input
-        type="text"
-        name="q"
-        class="form-control"
-        placeholder="Cari kode atau nama kursus..."
-        value="{{ $search }}"
-    >
+        <input
+            type="text"
+            name="q"
+            class="form-control"
+            placeholder="Cari kode atau nama kursus..."
+            value="{{ $search }}"
+        >
 
-    <select name="status" class="form-select">
-        <option value="">Semua Status</option>
-        <option value="open" {{ ($status ?? '') === 'open' ? 'selected' : '' }}>Open</option>
-        <option value="closed" {{ ($status ?? '') === 'closed' ? 'selected' : '' }}>Closed</option>
-        <option value="draft" {{ ($status ?? '') === 'draft' ? 'selected' : '' }}>Draft</option>
-    </select>
+        <select name="status" class="form-select">
+            <option value="">Semua Status</option>
+            <option value="open" {{ ($status ?? '') === 'open' ? 'selected' : '' }}>Open</option>
+            <option value="closed" {{ ($status ?? '') === 'closed' ? 'selected' : '' }}>Closed</option>
+            <option value="draft" {{ ($status ?? '') === 'draft' ? 'selected' : '' }}>Draft</option>
+        </select>
 
-    <div class="course-filter-buttons">
-        <button type="submit" class="btn btn-primary">Cari</button>
-        <a href="{{ route('courses.index') }}" class="btn btn-secondary">Reset</a>
-    </div>
+        <div class="course-filter-buttons">
+            <button type="submit" class="btn btn-primary">Cari</button>
+            <a href="{{ route('courses.index') }}" class="btn btn-secondary">Reset</a>
+        </div>
 
-</form>
+    </form>
 
     <div class="card course-table-card">
         <div class="card-body p-0">
@@ -255,21 +247,21 @@
                 <table class="table table-striped mb-0">
 
                     <thead>
-                      <tr>
-                        <th>No.</th>
-                        <th>Kode</th>
-                        <th>Nama</th>
-                        <th>Biaya</th>
-                        <th>Kuota</th>
-                        <th>Mulai</th>
-                        <th>Status</th>
-                        <th>Aksi</th>
+                        <tr>
+                            <th>No.</th>
+                            <th>Kode</th>
+                            <th>Nama</th>
+                            <th>Biaya</th>
+                            <th>Kuota</th>
+                            <th>Mulai</th>
+                            <th>Status</th>
+                            <th>Aksi</th>
                         </tr>
                     </thead>
 
                     <tbody>
                         @forelse ($courses as $course)
-                         <tr>
+                            <tr>
                                 <td>{{ $courses->firstItem() + $loop->index }}</td>
                                 <td>{{ $course->code }}</td>
                                 <td>{{ $course->name }}</td>
@@ -291,18 +283,19 @@
                                             Edit
                                         </a>
 
-                                        <form action="{{ route('courses.destroy', $course) }}"
-                                              method="POST"
-                                              onsubmit="return confirm('Yakin ingin menghapus kursus ini?')">
+                                        @if (auth()->user()->role === 'admin')
+                                            <form action="{{ route('courses.destroy', $course) }}"
+                                                  method="POST"
+                                                  onsubmit="return confirm('Yakin ingin menghapus kursus ini?')">
 
-                                            @csrf
-                                            @method('DELETE')
+                                                @csrf
+                                                @method('DELETE')
 
-                                            <button type="submit" class="btn-course-delete">
-                                                Hapus
-                                            </button>
-
-                                        </form>
+                                                <button type="submit" class="btn-course-delete">
+                                                    Hapus
+                                                </button>
+                                            </form>
+                                        @endif
 
                                     </div>
                                 </td>
@@ -321,10 +314,11 @@
             </div>
         </div>
     </div>
-   {{-- Pagination --}}
-   <div class="course-pagination">
-    {{ $courses->links('pagination::bootstrap-5') }}
-</div>
+
+    <div class="course-pagination">
+        {{ $courses->links('pagination::bootstrap-5') }}
+    </div>
+
 </div>
 
 @endsection

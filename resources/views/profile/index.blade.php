@@ -16,8 +16,6 @@
         padding: 35px 40px 85px;
         border-radius: 18px 18px 0 0;
         color: #FFFBEA;
-        position: relative;
-        overflow: hidden;
     }
 
     .profile-banner h2 {
@@ -48,6 +46,13 @@
         border-bottom: 1px solid #eee;
     }
 
+    .profile-photo-wrapper {
+        position: relative;
+        width: 115px;
+        height: 115px;
+        min-width: 115px;
+    }
+
     .profile-photo {
         width: 115px;
         height: 115px;
@@ -62,6 +67,29 @@
         font-size: 43px;
         font-weight: bold;
         box-shadow: 0 3px 12px rgba(0,0,0,.12);
+        object-fit: cover;
+    }
+
+    .profile-photo-edit {
+        position: absolute;
+        right: 2px;
+        bottom: 2px;
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        background: #365004;
+        color: white;
+        border: 3px solid white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        font-size: 17px;
+        transition: .2s;
+    }
+
+    .profile-photo-edit:hover {
+        background: #8DA432;
     }
 
     .profile-identity h1 {
@@ -111,6 +139,31 @@
         font-size: 13px;
         margin: 0 0 23px;
         line-height: 1.6;
+    }
+
+    .profile-card-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-bottom: 7px;
+    }
+
+    .profile-card-header h3 {
+        margin: 0;
+    }
+
+    .edit-info-link {
+        color: #66851c;
+        font-size: 12px;
+        font-weight: bold;
+        text-decoration: none;
+    }
+
+    .edit-info-link:hover {
+        color: #351903;
+        text-decoration: underline;
     }
 
     .profile-info {
@@ -175,31 +228,22 @@
         font-size: 14px;
     }
 
-    .profile-bottom {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        flex-wrap: wrap;
-        gap: 15px;
-        margin-top: 28px;
-    }
-
-    .profile-bottom p {
-        color: #888;
+   .profile-alert {
+    background: #edf4dc;
+    color: #365004;
+    padding: 13px 18px;
+    border-radius: 8px;
+    margin: 20px 0 25px;
+    position: relative;
+    z-index: 1;
+}
+    .profile-error {
+        background: #fff0ed;
+        color: #a12616;
+        padding: 12px 16px;
+        border-radius: 8px;
+        margin-bottom: 20px;
         font-size: 13px;
-        margin: 0;
-    }
-
-    .profile-edit {
-        background: #8DA432;
-        color: white;
-        padding: 11px 22px;
-        border-radius: 7px;
-        text-decoration: none;
-        font-size: 13px;
-        font-weight: bold;
-        opacity: .7;
-        cursor: not-allowed;
     }
 
     @media(max-width: 750px) {
@@ -221,13 +265,24 @@
 
         .profile-identity {
             gap: 13px;
+            padding-top: 10px;  
         }
 
+        .profile-photo-wrapper,
         .profile-photo {
             width: 85px;
             height: 85px;
             min-width: 85px;
+        }
+
+        .profile-photo {
             font-size: 30px;
+        }
+
+        .profile-photo-edit {
+            width: 31px;
+            height: 31px;
+            font-size: 14px;
         }
 
         .profile-identity h1 {
@@ -245,10 +300,62 @@
 
     <div class="profile-main">
 
-        <div class="profile-identity">
-            <div class="profile-photo">
-                {{ strtoupper(substr($user->name, 0, 1)) }}
+        @if (session('success'))
+            <div class="profile-alert">
+                {{ session('success') }}
             </div>
+        @endif
+
+        @if ($errors->any())
+            <div class="profile-error">
+                @foreach ($errors->all() as $error)
+                    <div>{{ $error }}</div>
+                @endforeach
+            </div>
+        @endif
+
+        <div class="profile-identity">
+
+            <form action="{{ route('profile.update') }}"
+                  method="POST"
+                  enctype="multipart/form-data"
+                  id="photoForm">
+
+                @csrf
+                @method('PUT')
+
+                <input type="hidden" name="name" value="{{ $user->name }}">
+                <input type="hidden" name="username" value="{{ $user->username }}">
+                <input type="hidden" name="email" value="{{ $user->email }}">
+
+                <div class="profile-photo-wrapper">
+
+                    @if ($user->profile_photo)
+                        <img
+                            src="{{ asset('storage/' . $user->profile_photo) }}"
+                            alt="Foto Profil"
+                            class="profile-photo">
+                    @else
+                        <div class="profile-photo">
+                            {{ strtoupper(substr($user->name, 0, 1)) }}
+                        </div>
+                    @endif
+
+                    <label for="profile_photo"
+                           class="profile-photo-edit"
+                           title="Ganti foto profil">
+                        ✎
+                    </label>
+
+                    <input
+                        type="file"
+                        id="profile_photo"
+                        name="profile_photo"
+                        accept="image/jpeg,image/png,image/webp"
+                        hidden
+                        onchange="document.getElementById('photoForm').submit()">
+                </div>
+            </form>
 
             <div>
                 <h1>{{ $user->name }}</h1>
@@ -260,7 +367,15 @@
         <div class="profile-layout">
 
             <div class="profile-card">
-                <h3>Informasi Pribadi</h3>
+                <div class="profile-card-header">
+                    <h3>Informasi Pribadi</h3>
+
+                    <a href="{{ route('profile.edit') }}"
+                       class="edit-info-link">
+                        ✎ Edit Informasi Akun
+                    </a>
+                </div>
+
                 <p class="description">
                     Informasi identitas pengguna yang terdaftar pada KursusKu.
                 </p>
@@ -268,6 +383,11 @@
                 <div class="profile-info">
                     <label>Nama Lengkap</label>
                     <p>{{ $user->name }}</p>
+                </div>
+
+                <div class="profile-info">
+                    <label>Username</label>
+                    <p>{{ $user->username }}</p>
                 </div>
 
                 <div class="profile-info">
@@ -312,14 +432,6 @@
                 </div>
             </div>
 
-        </div>
-
-        <div class="profile-bottom">
-            <p>Terdaftar sebagai pengguna KursusKu.</p>
-
-            <span class="profile-edit">
-                Edit Profil (Segera Hadir)
-            </span>
         </div>
 
     </div>
